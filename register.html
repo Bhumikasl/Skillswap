@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Skill Swap</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom style for remove button */
+        .remove-skill-btn {
+            font-size: 0.8rem;
+            padding: 0.1rem 0.4rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <div class="flex items-center justify-center min-h-screen py-12">
+        
+        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
+            
+            <!-- Header -->
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-gray-900">Create Account</h1>
+                <p class="text-gray-600">Join our learning community</p>
+            </div>
+
+            <!-- Message Box -->
+            <div id="message-box" class="hidden p-3 rounded-lg text-sm text-center"></div>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="space-y-6">
+                <div>
+                    <label for="reg-username" class="text-sm font-medium text-gray-700 block">Full Name</label>
+                    <input type="text" id="reg-username" required
+                        class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label for="reg-email" class="text-sm font-medium text-gray-700 block">Email</label>
+                    <input type="email" id="reg-email" required
+                        class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- New Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-role" class="text-sm font-medium text-gray-700 block">I am a...</label>
+                        <select id="reg-role" required
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                            <option value="Student">Student</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Employee">Employee</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reg-qualification" class="text-sm font-medium text-gray-700 block">Qualification</label>
+                        <input type="text" id="reg-qualification" required
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="e.g., B.Tech CS, PhD">
+                    </div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="space-y-3">
+                    <label class="text-sm font-medium text-gray-700 block">Your Skills</label>
+                    <div class="flex space-x-2">
+                        <!-- Skill Dropdown -->
+                        <select id="skill-select" class="flex-grow mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                            <option value="Python">Python</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="React">React</option>
+                            <option value="Node.js">Node.js</option>
+                            <option value="SQL">SQL</option>
+                            <option value="Yoga">Yoga</option>
+                            <option value="Dancing">Dancing</option>
+                            <option value="Photography">Photography</option>
+                            <option value="Graphic Design">Graphic Design</option>
+                            <option value="Cooking">Cooking</option>
+                        </select>
+                        <!-- Level Dropdown -->
+                        <select id="skill-level" class="mt-1 block w-auto px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+                    </div>
+                     <button type="button" id="add-skill-btn" class="w-full mt-2 px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 focus:outline-none text-sm font-medium">
+                        + Add Skill
+                    </button>
+                    <!-- List of Added Skills -->
+                    <div id="selected-skills-list" class="pt-2 space-y-2">
+                         <p class="text-xs text-gray-500 text-center">No skills added yet.</p>
+                    </div>
+                </div>
+                <!-- End New Fields -->
+
+                <div>
+                    <label for="reg-password" class="text-sm font-medium text-gray-700 block">Password</label>
+                    <input type="password" id="reg-password" required
+                        class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <button type="submit"
+                        class="w-full py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+
+            <!-- Toggle Link -->
+            <div class="text-center">
+                <p class="text-sm text-gray-600">
+                    Already have an account?
+                    <a href="login.html" class="font-medium text-indigo-600 hover:text-indigo-500">
+                        Sign in
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Globals ---
+        const API_URL = 'http://localhost:3001';
+        
+        // --- DOM Elements ---
+        const registerForm = document.getElementById('register-form');
+        const messageBox = document.getElementById('message-box');
+        const addSkillBtn = document.getElementById('add-skill-btn');
+        const skillSelect = document.getElementById('skill-select');
+        const skillLevel = document.getElementById('skill-level');
+        const skillsListDiv = document.getElementById('selected-skills-list');
+        
+        let userSkills = []; // Array to store {skill: 'Python', level: 'Expert'}
+
+        // --- Utility Functions ---
+
+        /**
+         * Shows a message to the user.
+         * @param {string} message - The text to display.
+         * @param {boolean} [isError=false] - True if the message is an error.
+         */
+        function showMessage(message, isError = false) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            
+            if (isError) {
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                messageBox.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        /** Clears the message box. */
+        function clearMessage() {
+            messageBox.classList.add('hidden');
+            messageBox.textContent = '';
+        }
+
+        // --- Skill Adder Functions ---
+
+        /** Renders the list of added skills in the UI. */
+        function renderSkills() {
+            skillsListDiv.innerHTML = ''; // Clear the list
+            if (userSkills.length === 0) {
+                 skillsListDiv.innerHTML = '<p class="text-xs text-gray-500 text-center">No skills added yet.</p>';
+            }
+
+            userSkills.forEach(skill => {
+                const skillEl = document.createElement('div');
+                skillEl.className = 'flex justify-between items-center bg-gray-100 p-2 rounded-lg text-sm';
+                skillEl.innerHTML = `
+                    <span>
+                        <span class="font-medium text-indigo-700">${skill.name}</span>
+                        <span class="text-gray-600">(${skill.level})</span>
+                    </span>
+                    <button type="button" class="remove-skill-btn bg-red-100 text-red-600 rounded-full hover:bg-red-200" data-skill-name="${skill.name}">
+                        &times;
+                    </button>
+                `;
+                skillsListDiv.appendChild(skillEl);
+            });
+        }
+
+        /** Handles adding a new skill to the userSkills array. */
+        function handleAddSkill() {
+            const name = skillSelect.value;
+            const level = skillLevel.value;
+
+            if (userSkills.find(s => s.name === name)) {
+                showMessage('You have already added this skill.', true);
+                return;
+            }
+
+            userSkills.push({ name, level });
+            renderSkills();
+            clearMessage();
+        }
+
+        /** Handles removing a skill via event delegation. */
+        function handleRemoveSkill(e) {
+            if (e.target.classList.contains('remove-skill-btn')) {
+                const skillName = e.target.getAttribute('data-skill-name');
+                userSkills = userSkills.filter(s => s.name !== skillName);
+                renderSkills();
+            }
+        }
+
+        // --- Event Listeners ---
+
+        // Register Form Submission
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearMessage();
+
+            // Get all form data
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const role = document.getElementById('reg-role').value;
+            const qualification = document.getElementById('reg-qualification').value;
+
+            try {
+                // Get location (optional)
+                let latitude = null;
+                let longitude = null;
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                         navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+                    });
+                    latitude = position.coords.latitude;
+                    longitude = position.coords.longitude;
+                } catch (geoError) {
+                    console.warn('Could not get geolocation:', geoError.message);
+                }
+
+                const res = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        username, email, password, latitude, longitude,
+                        role, qualification, skills: userSkills 
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.message || 'Registration failed');
+                }
+
+                showMessage('Registration successful! Redirecting to login...', false);
+                
+                // Redirect to login page after a short delay
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (err) {
+                showMessage(err.message, true);
+            }
+        });
+
+        // Skill Adder Listeners
+        addSkillBtn.addEventListener('click', handleAddSkill);
+        skillsListDiv.addEventListener('click', handleRemoveSkill);
+    </script>
+</body>
+</html>

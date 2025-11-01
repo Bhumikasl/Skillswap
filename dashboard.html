@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Skill Swap</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <span class="text-2xl font-bold text-indigo-600">Skill Swap</span>
+                <button id="logout-button" class="font-medium text-red-600 hover:text-red-500 text-sm">
+                    Log Out
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="max-w-4xl mx-auto p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Welcome & New Request Form -->
+        <div class="md:col-span-2 space-y-8">
+            <!-- Welcome Header -->
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900" id="welcome-header">
+                    Welcome!
+                </h1>
+                <p class="text-gray-600 mt-2">
+                    Post a request to find a mentor or browse requests to teach others.
+                </p>
+            </div>
+
+            <!-- New Skill Request Form -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Post a New Skill Request</h2>
+                
+                <!-- Message Box for the form -->
+                <div id="request-message-box" class="hidden p-3 rounded-lg text-sm text-center mb-4"></div>
+
+                <form id="skill-request-form" class="space-y-4">
+                    <div>
+                        <label for="req-title" class="text-sm font-medium text-gray-700 block">Request Title</label>
+                        <input type="text" id="req-title" required placeholder="e.g., 'Need help with Python loops'"
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="req-skill-id" class="text-sm font-medium text-gray-700 block">Skill</label>
+                        <select id="req-skill-id" required
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                            <!-- Note: We'll need to fetch these dynamically later. For now, hardcode them. -->
+                            <option value="1">Python</option>
+                            <option value="2">JavaScript</option>
+                            <option value="3">React</option>
+                            <option value="4">Node.js</option>
+                            <option value="5">SQL</option>
+                            <option value="6">Yoga</option>
+                            <option value="7">Dancing</option>
+                            <option value="8">Photography</option>
+                            <option value="9">Graphic Design</option>
+                            <option value="10">Cooking</option>
+                        </select>
+                         <p class="text-xs text-gray-500 mt-1">Note: This list assumes `Skills` table has IDs 1-10.</p>
+                    </div>
+                    <div>
+                        <label for="req-description" class="text-sm font-medium text-gray-700 block">Description</label>
+                        <textarea id="req-description" rows="3"
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="Describe what you want to learn..."></textarea>
+                    </div>
+                    <div>
+                        <button type="submit"
+                            class="w-full py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Post Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: My Profile (Placeholder) -->
+        <div class="bg-white p-6 rounded-xl shadow-lg h-fit">
+             <h2 class="text-xl font-semibold text-gray-800 mb-4">My Profile</h2>
+             <p class="text-sm text-gray-600">Your profile details, skills, and points will appear here.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Globals ---
+        const API_URL = 'http://localhost:3001';
+
+        // --- DOM Elements ---
+        const welcomeHeader = document.getElementById('welcome-header');
+        const logoutButton = document.getElementById('logout-button');
+        const requestForm = document.getElementById('skill-request-form');
+        const requestMessageBox = document.getElementById('request-message-box');
+
+        // --- Utility ---
+        function showRequestMessage(message, isError = false) {
+            requestMessageBox.textContent = message;
+            requestMessageBox.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            if (isError) {
+                requestMessageBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                requestMessageBox.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        // --- Page Load Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+
+            // --- Auth Check (Protection) ---
+            if (!token || !username) {
+                // No token or username, redirect to login
+                window.location.href = 'login.html';
+                return; // Stop script execution
+            }
+
+            // --- Page Setup ---
+            welcomeHeader.textContent = `Welcome, ${username}!`;
+
+            // --- Event Listeners ---
+            
+            // Logout Button
+            logoutButton.addEventListener('click', () => {
+                // Clear user data
+                localStorage.removeItem('token');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('username');
+                
+                // Redirect to login
+                window.location.href = 'login.html';
+            });
+
+            // Skill Request Form
+            requestForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showRequestMessage('Submitting...', false);
+
+                // 1. Get user ID from localStorage
+                const learnerId = localStorage.getItem('userId');
+                const token = localStorage.getItem('token');
+
+                if (!learnerId || !token) {
+                    showRequestMessage('You are not logged in. Please log in again.', true);
+                    return;
+                }
+
+                // 2. Get form data
+                const title = document.getElementById('req-title').value;
+                const skillId = document.getElementById('req-skill-id').value;
+                const description = document.getElementById('req-description').value;
+
+                try {
+                    // 3. Send data to the API
+                    const res = await fetch(`${API_URL}/skill-requests`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            // We should add Authorization later:
+                            // 'Authorization': `Bearer ${token}` 
+                        },
+                        body: JSON.stringify({
+                            learnerId: parseInt(learnerId), // Ensure it's a number
+                            skillId: parseInt(skillId),     // Ensure it's a number
+                            title: title,
+                            description: description
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        throw new Error(data.message || 'Failed to post request');
+                    }
+
+                    // 4. Success!
+                    showRequestMessage('Request posted successfully!', false);
+                    requestForm.reset(); // Clear the form
+
+                } catch (err) {
+                    showRequestMessage(err.message, true);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
