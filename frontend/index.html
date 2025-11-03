@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Swap - Share What You Know, Learn What You Don't</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white font-sans antialiased">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="text-2xl font-bold text-indigo-600">Skill Swap</a>
+                
+                <!-- Nav Links -->
+                <div class="hidden md:flex space-x-6 items-center">
+                    <a href="/" class="text-gray-600 hover:text-indigo-600 font-medium">Home</a>
+                    
+                    <!-- This container will change based on login status -->
+                    <div id="nav-auth-links" class="flex items-center space-x-3">
+                        <!-- Logged Out State (Default) -->
+                        <a href="login.html" class="text-gray-600 hover:text-indigo-600 font-medium">Login</a>
+                        <a href="register.html" class="text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-sm font-medium">
+                            Register
+                        </a>
+                        <!-- Logged In State (Hidden by default) -->
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Button (for later) -->
+                <div class="md:hidden">
+                    <button class="text-gray-600 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-gray-50">
+        <div class="max-w-6xl mx-auto py-20 px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+                Share What You Know. Learn What You Don't.
+            </h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+                Welcome to Skill Swap, the peer-to-peer learning community where your skills are your currency. Teach a skill, earn points, and spend them to learn from experts.
+            </p>
+            <!-- This link will be updated by the script below -->
+            <a id="hero-action-button" href="register.html" class="text-white bg-indigo-600 hover:bg-indigo-700 px-8 py-3 rounded-lg text-lg font-medium shadow-lg">
+                Get Started for Free
+            </a>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="py-16">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                
+                <!-- Feature 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="text-indigo-600 mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">1. Post a Request</h3>
+                    <p class="text-gray-600">Want to learn Python? Need help with photography? Post a request for any skill you want to learn.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="text-indigo-600 mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">2. Accept a Request</h3>
+                    <p class="text-gray-600">Share your expertise by finding open requests. When you accept and teach a session, you earn valuable points.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="text-indigo-600 mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">3. Earn & Learn</h3>
+                    <p class="text-gray-600">Use the points you've earned to "pay" for sessions with other mentors, or unlock premium content.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p>&copy; 2024 Skill Swap. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- This script makes the navbar AND hero button "smart" -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const navAuthLinks = document.getElementById('nav-auth-links');
+            const heroButton = document.getElementById('hero-action-button'); 
+            
+            if (token) {
+                // User is logged in
+                
+                // 1. Update Navbar
+                navAuthLinks.innerHTML = `
+                    <a href="dashboard.html" class="text-gray-600 hover:text-indigo-600 font-medium">Dashboard</a>
+                    <button id="logout-button" class="font-medium text-red-600 hover:text-red-500 text-sm">
+                        Log Out
+                    </button>
+                `;
+                
+                navAuthLinks.addEventListener('click', (e) => {
+                    if (e.target.id === 'logout-button') {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('userId');
+                        localStorage.removeItem('username');
+                        window.location.href = '/'; // Go to homepage on logout
+                    }
+                });
+
+                // 2. Update Hero Button
+                if (heroButton) {
+                    heroButton.textContent = 'Go to Your Dashboard';
+                    heroButton.href = 'dashboard.html';
+                }
+
+            }
+            // If not logged in, the default HTML (Login/Register) is already correct.
+        });
+    </script>
+
+</body>
+</html>

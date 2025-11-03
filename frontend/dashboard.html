@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Skill Swap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar {
+            height: calc(100vh - 4.5rem);
+        }
+        .tab-active {
+            border-bottom: 2px solid #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        /* Styles for the new modal */
+        #accept-modal {
+            transition: opacity 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <nav class="bg-white shadow-md sticky top-0 z-20 h-[4.5rem]">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-[4.5rem]">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="bg-indigo-600 text-white font-bold text-lg rounded-md p-2">SS</span>
+                    <span class="ml-3 text-2xl font-bold text-gray-900">SkillSwap</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.017 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                    </button>
+                    <a href="profile.html" class="flex items-center space-x-2 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+                        <span class="h-10 w-10 rounded-full bg-indigo-200 text-indigo-700 font-semibold flex items-center justify-center" id="user-initial"></span>
+                        <span class="text-gray-700 font-medium hidden sm:block" id="welcome-username-top">...</span>
+                    </a>
+                    <button id="logout-button" class="font-medium text-red-600 hover:text-red-500 text-sm">
+                        Log Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex max-w-screen-xl mx-auto">
+        
+        <aside class="w-64 bg-white p-6 shadow-lg hidden md:block sidebar sticky top-[4.5rem]">
+            <nav class="space-y-4">
+                <a href="dashboard.html" class="flex items-center px-4 py-2 text-white bg-indigo-600 rounded-lg"> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25A2.25 2.25 0 0113.5 8.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+                    <span class="ml-3 font-medium">Dashboard</span>
+                </a>
+                <a href="dashboard.html?tab=tab-my-requests" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m-3.75-6v6m0-6H5.25m5.25 0h3.75M5.25 21h13.5M5.25 3H19.5" /></svg>
+                    <span class="ml-3 font-medium">Requests</span>
+                </a>
+                <a href="community.html" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A9.06 9.06 0 016 18.719m12 0a9.07 9.07 0 00-9-9 .09.09 0 00-1.006.083L5.25 15.25m13.5-6.375l-6-6h-3.75m6 6v-3.75m-6 3.75h-3.75m6-6l-6 6" /></svg>
+                    <span class="ml-3 font-medium">Community</span>
+                </a>
+                <a href="profile.html" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5z" /></svg>
+                    <span class="ml-3 font-medium">My Skills</span>
+                </a>
+                 <a href="#" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443h2.88a1.875 1.875 0 001.875-1.875V12.76c0-1.6-1.123-2.994-2.707-3.227-1.087-.16-2.185-.283-3.293-.369m-1.992 0V6.627c0-1.6 1.123-2.994 2.707-3.227 1.087-.16 2.185-.283 3.293-.369m-1.992 0h2.88A1.875 1.875 0 0118 5.25v.028a1.875 1.875 0 011.875 1.875v5.82c0 .351.09.684.254 1.004l.156.312M8.25 12h7.5" /></svg>
+                    <span class="ml-3 font-medium">Messages</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 lg:p-10">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">
+                Welcome back, <span id="welcome-username-main">...</span>!
+            </h1>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-4">
+                    <div class="p-3 rounded-full bg-indigo-100 text-indigo-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">My Points</H>
+                        <p id="stat-points" class="text-2xl font-bold text-gray-900">...</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-4">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5z" /></svg></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">My Skills</p>
+                        <p id="stat-skills" class="text-2xl font-bold text-gray-900">...</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-4">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m-3.75-6v6m0-6H5.25m5.25 0h3.75M5.25 21h13.5M5.25 3H19.5" /></svg></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">My Open Requests</p>
+                        <p id="stat-my-requests" class="text-2xl font-bold text-gray-900">...</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center space-x-4">
+                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" /></svg></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Available Requests</p>
+                        <p id="stat-other-requests" class="text-2xl font-bold text-gray-900">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6 border-b border-gray-300">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button class="tab-btn tab-active py-4 px-1 text-sm" data-tab="tab-dashboard">Dashboard</button>
+                    <button class="tab-btn text-gray-500 hover:text-gray-700 py-4 px-1 text-sm" data-tab="tab-my-requests">My Requests</button>
+                    <button class="tab-btn text-gray-500 hover:text-gray-700 py-4 px-1 text-sm" data-tab="tab-post-request">Post a Request</button>
+                </nav>
+            </div>
+
+            <div>
+                <div id="tab-dashboard" class="tab-content space-y-6">
+                    <h2 class="text-2xl font-semibold text-gray-800">Available Skill Requests</h2>
+                    <div id="requests-feed" class="space-y-4">
+                        <p id="requests-loading" class="text-gray-500">Loading requests...</p>
+                    </div>
+                </div>
+
+                <div id="tab-my-requests" class="tab-content space-y-6 hidden">
+                    <h2 class="text-2xl font-semibold text-gray-800">My Open Requests</h2>
+                    <div id="my-requests-feed" class="space-y-4">
+                        <p id="my-requests-loading" class="text-gray-500">Loading your requests...</p>
+                    </div>
+                </div>
+
+                <div id="tab-post-request" class="tab-content hidden">
+                    <div class="bg-white p-6 rounded-lg shadow-lg max-w-lg">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Post a New Request</h3>
+                        <form id="post-request-form" class="space-y-4">
+                            <div>
+                                <label for="skill-name-input" class="block text-sm font-medium text-gray-700">Skill</label>
+                                <input type="text" id="skill-name-input" placeholder="e.g., 'Python' or 'Yoga'" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                            </div>
+                            <div>
+                                <label for="request-title" class="block text-sm font-medium text-gray-700">Title</label>
+                                <input type="text" id="request-title" placeholder="e.g., 'Help with web scraping'" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                            </div>
+                            <div>
+                                <label for="request-description" class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea id="request-description" rows="3" placeholder="Describe what you want to learn..." class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-sm font-medium shadow">
+                                Post Request
+                            </button>
+                            <p id="post-request-message" class="text-sm text-center"></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="accept-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-30 p-4 hidden opacity-0">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Accept Request</h3>
+            <p class="text-sm text-gray-600 mb-4">Please send a message to the learner with details (e.g., "I can teach you this! I am available tomorrow at 5 PM.")</p>
+            
+            <form id="accept-form">
+                <div>
+                    <label for="mentor-message" class="block text-sm font-medium text-gray-700">Your Message</label>
+                    <textarea id="mentor-message" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                </div>
+                
+                <p id="modal-error-message" class="text-sm text-red-600 mt-2"></p>
+                
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="modal-cancel-btn" class="bg-white hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium">
+                        Cancel
+                    </button>
+                    <button type="submit" id="modal-confirm-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                        Confirm & Accept
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // --- Global variables ---
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const API_URL = 'http://localhost:3001';
+        let currentOfferId = null; // NEW: To store offerId for the modal
+
+        // --- DOM Elements ---
+        const modal = document.getElementById('accept-modal');
+        const modalError = document.getElementById('modal-error-message');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        const acceptForm = document.getElementById('accept-form');
+        const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+
+        // --- Helper Function for API calls ---
+        async function fetchApi(endpoint, options = {}) {
+            const defaultHeaders = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+            options.headers = { ...defaultHeaders, ...options.headers };
+            try {
+                const response = await fetch(API_URL + endpoint, options);
+                if (response.status === 401 || response.status === 403) {
+                    logout(); return null;
+                }
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.message || 'An API error occurred');
+                }
+                const contentType = response.headers.get("content-type");
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    return await response.json();
+                } else {
+                    return { success: true, message: 'OK' };
+                }
+            } catch (error) {
+                console.error(`API Error on ${endpoint}:`, error.message);
+                return { error: error.message };
+            }
+        }
+
+        // --- Logout Function ---
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            window.location.href = '/login.html'; // Redirect to login
+        }
+
+        // --- 1. Check Login Status ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!token) {
+                logout(); return;
+            }
+            document.getElementById('welcome-username-top').textContent = username;
+            document.getElementById('welcome-username-main').textContent = username;
+            document.getElementById('user-initial').textContent = username.charAt(0).toUpperCase();
+            document.getElementById('logout-button').addEventListener('click', logout);
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab) {
+                const tabButton = document.querySelector(`.tab-btn[data-tab='${tab}']`);
+                if (tabButton) {
+                    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active', 'text-gray-900', 'font-semibold'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+                    tabButton.classList.add('tab-active');
+                    document.getElementById(tabButton.dataset.tab).classList.remove('hidden');
+                }
+            }
+            
+            loadProfileData(); 
+            loadSkillRequests();
+            loadMyRequests();
+            addEventListeners();
+        });
+
+        // --- 2. Load Profile & Stat Cards ---
+        async function loadProfileData() {
+            const data = await fetchApi('/profile');
+            if (data && !data.error) {
+                document.getElementById('stat-points').textContent = data.points;
+                document.getElementById('stat-skills').textContent = data.skills ? data.skills.length : 0;
+            } else {
+                document.getElementById('stat-points').textContent = 'N/A';
+                document.getElementById('stat-skills').textContent = 'N/A';
+            }
+        }
+
+        // --- 4. Load Available Skill Requests (for MENTOR) ---
+        async function loadSkillRequests() {
+            const data = await fetchApi('/skill-requests');
+            const feed = document.getElementById('requests-feed');
+            const loadingMsg = document.getElementById('requests-loading');
+            if (data && !data.error) {
+                if(loadingMsg) loadingMsg.remove();
+                feed.innerHTML = ''; 
+                document.getElementById('stat-other-requests').textContent = data.length; 
+                if (data.length > 0) {
+                    data.forEach(request => {
+                        feed.appendChild(createRequestCard(request));
+                    });
+                } else {
+                    feed.innerHTML = '<p class="text-gray-500">No open requests found.</p>';
+                }
+            } else {
+                if(loadingMsg) loadingMsg.textContent = 'Could not load requests.';
+                document.getElementById('stat-other-requests').textContent = 'N/A';
+            }
+        }
+        
+        // --- 5. Create HTML for a single Request Card (for MENTOR) ---
+        // THIS IS THE FIX for the mentor's button
+        function createRequestCard(request) {
+            const card = document.createElement('div');
+            card.className = 'bg-white p-5 rounded-lg shadow-lg border border-gray-200';
+            const postDate = new Date(request.post_date).toLocaleDateString();
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="text-xl font-semibold text-indigo-700">${request.title}</h4>
+                        <p class="text-sm text-gray-500 mb-2">
+                            Posted by <span class="font-medium">${request.learner_name}</span> 
+                            to learn <span class="font-medium">${request.skill_name}</span>
+                        </p>
+                    </div>
+                    <span class="text-xs text-gray-400">${postDate}</span>
+                </div>
+                <p class="text-gray-700 my-3">${request.description}</p>
+                
+                <button 
+                    class="make-offer-btn w-full md:w-auto text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-sm font-medium"
+                    data-request-id="${request.request_id}">
+                    Make Offer
+                </button>
+                <span class="offer-message-placeholder ml-3 text-sm text-green-600"></span>
+            `;
+
+            // Add event listener directly to this new button
+            card.querySelector('.make-offer-btn').addEventListener('click', async (e) => {
+                const button = e.target;
+                const messageSpan = card.querySelector('.offer-message-placeholder');
+                
+                button.disabled = true;
+                button.textContent = 'Sending...';
+                messageSpan.textContent = '';
+
+                const data = await fetchApi('/offers', {
+                    method: 'POST',
+                    body: JSON.stringify({ requestId: button.dataset.requestId })
+                });
+
+                if (data && !data.error) {
+                    button.textContent = 'Offer Sent!';
+                    button.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                    button.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    messageSpan.textContent = 'Offer sent!';
+                } else {
+                    button.textContent = 'Make Offer';
+                    button.disabled = false;
+                    messageSpan.textContent = data.error || 'Failed';
+                    messageSpan.classList.add('text-red-600');
+                }
+            });
+
+            return card;
+        }
+
+        // --- 6. Load MY Open Requests (for LEARNER) ---
+        async function loadMyRequests() {
+            const data = await fetchApi('/my-requests');
+            const feed = document.getElementById('my-requests-feed');
+            const loadingMsg = document.getElementById('my-requests-loading');
+            if (data && !data.error) {
+                if(loadingMsg) loadingMsg.remove();
+                feed.innerHTML = ''; 
+                
+                document.getElementById('stat-my-requests').textContent = data.length;
+                
+                if (data.length > 0) {
+                    data.forEach(request => {
+                        feed.appendChild(createMyRequestCard(request));
+                    });
+                } else {
+                    feed.innerHTML = '<p class="text-gray-500">You have no open requests.</p>';
+                }
+            } else {
+                if(loadingMsg) loadingMsg.textContent = 'Could not load your requests.';
+                document.getElementById('stat-my-requests').textContent = 'N/A';
+            }
+        }
+        
+        // --- 7. Create HTML for MY Request Card (for LEARNER) ---
+        // THIS IS THE FIX for the learner's view
+        function createMyRequestCard(request) {
+            const card = document.createElement('div');
+            card.className = 'bg-white p-5 rounded-lg shadow-lg border border-gray-200';
+            
+            // 1. Create list of offers
+            let offersHtml = '<p class="text-sm text-gray-500">No offers yet.</p>';
+            if (request.offers && request.offers.length > 0) {
+                offersHtml = request.offers.map(offer => `
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md border">
+                        <div>
+                            <p class="font-medium text-gray-800">${offer.mentor_name}</p>
+                            <p class="text-xs text-gray-500">Offered on: ${new Date(offer.offer_date).toLocaleDateString()}</p>
+                        </div>
+                        <button 
+                            class="accept-offer-btn text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded-lg text-sm font-medium"
+                            data-offer-id="${offer.offer_id}">
+                            Accept
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // 2. Create the main card
+            card.innerHTML = `
+                <h4 class="text-xl font-semibold text-gray-800">${request.title}</h4>
+                <p class="text-sm text-gray-500 mb-3">
+                    Skill: <span class="font-medium">${request.skill_name}</span>
+                </p>
+                <div class="border-t border-gray-200 pt-3 mt-3">
+                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Pending Offers:</h5>
+                    <div class="space-y-2">
+                        ${offersHtml}
+                    </div>
+                    <span class="accept-message-placeholder mt-2 text-sm text-red-600"></span>
+                </div>
+            `;
+            return card;
+        }
+
+        // --- 8. Add Event Listeners for Forms and Buttons ---
+        function addEventListeners() {
+            
+            // A. Post New Request Form
+            const postRequestForm = document.getElementById('post-request-form');
+            postRequestForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const postRequestMessage = document.getElementById('post-request-message');
+                postRequestMessage.textContent = 'Posting...';
+                postRequestMessage.className = 'text-sm text-center text-gray-500';
+
+                const skillName = document.getElementById('skill-name-input').value.trim();
+                const title = document.getElementById('request-title').value.trim();
+                const description = document.getElementById('request-description').value.trim();
+
+                if (!skillName || !title) { 
+                    postRequestMessage.textContent = 'Skill and title are required.';
+                    postRequestMessage.className = 'text-sm text-center text-red-600';
+                    return;
+                }
+
+                const data = await fetchApi('/skill-requests', {
+                    method: 'POST',
+                    body: JSON.stringify({ skillName, title, description })
+                });
+
+                if (data && !data.error) {
+                    postRequestMessage.textContent = 'Request posted!';
+                    postRequestMessage.className = 'text-sm text-center text-green-600';
+                    postRequestForm.reset();
+                    loadMyRequests();
+                    document.querySelector('.tab-btn[data-tab="tab-my-requests"]').click();
+                } else {
+                    postRequestMessage.textContent = data.error || 'Failed to post request.';
+                    postRequestMessage.className = 'text-sm text-center text-red-600';
+                }
+            });
+
+            // B. "Accept Offer" Button (Event Delegation)
+            // THIS IS THE FIX to open the modal for the LEARNER
+            const mainContent = document.querySelector('main');
+            mainContent.addEventListener('click', (e) => {
+                if (e.target.classList.contains('accept-offer-btn')) {
+                    currentOfferId = e.target.dataset.offerId;
+                    
+                    // Change modal text to be for the learner
+                    modal.querySelector('h3').textContent = 'Accept Offer?';
+                    modal.querySelector('p').textContent = 'Are you sure you want to accept this offer? This will schedule the session and reject all other offers for this request.';
+                    
+                    // Hide the message form, as it's not used
+                    acceptForm.querySelector('div').classList.add('hidden');
+                    
+                    modalError.textContent = '';
+                    modal.classList.remove('hidden');
+                    setTimeout(() => modal.classList.remove('opacity-0'), 10); // Fade in
+                }
+            });
+
+            // C. Modal "Cancel" Button
+            modalCancelBtn.addEventListener('click', () => {
+                modal.classList.add('opacity-0');
+                setTimeout(() => modal.classList.add('hidden'), 200); // Fade out
+            });
+
+            // D. Modal "Confirm & Accept" Form Submission
+            // THIS IS THE FIX to remove mentorMessage and match the backend
+            acceptForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                modalConfirmBtn.disabled = true;
+                modalConfirmBtn.textContent = 'Accepting...';
+                modalError.textContent = '';
+
+                // The 'mentor-message' field is not used by the backend,
+                // so we don't need to send it.
+                // const mentorMessage = document.getElementById('mentor-message').value;
+
+                const data = await fetchApi('/accept-offer', {
+                    method: 'POST',
+                    body: JSON.stringify({ 
+                        offerId: currentOfferId
+                    })
+                });
+
+                if (data && !data.error) {
+                    modal.classList.add('opacity-0');
+                    setTimeout(() => modal.classList.add('hidden'), 200);
+                    
+                    // Reload both feeds
+                    loadMyRequests();
+                    loadSkillRequests();
+                    loadProfileData(); // To update points
+                } else {
+                    modalError.textContent = data.error || 'Failed to accept offer.';
+                }
+
+                modalConfirmBtn.disabled = false;
+                modalConfirmBtn.textContent = 'Confirm & Accept';
+            });
+
+            // E. Tab Switching Logic
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                    });
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    button.classList.add('tab-active');
+                    button.classList.remove('text-gray-500', 'hover:text-gray-700');
+                    document.getElementById(button.dataset.tab).classList.remove('hidden');
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
