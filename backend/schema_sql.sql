@@ -408,7 +408,4 @@ BEGIN
 
 END //
 
-DELIMITA ;
-
-UPDATE UserSkills SET can_teach = 1;
-
+DELIMITER ;

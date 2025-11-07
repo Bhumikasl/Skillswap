@@ -35,7 +35,8 @@ const dbConfig = {
     host: 'localhost',
     user: 'root',
     password: 'sonu', // <--- !! REPLACE THIS with your real password
-    database: 'SkillSwapDB'
+    database: 'SkillSwapDB',
+    multipleStatements: true // <-- ★★★ THIS IS THE FIX ★★★
 };
 const pool = mysql.createPool(dbConfig);
 
@@ -328,27 +329,29 @@ app.post('/skill-requests', verifyToken, async (req, res) => {
 /**
  * GET /my-requests
  * Gets the logged-in user's requests AND any offers on them.
+ * THIS IS THE FIX: Added sr.status to the SELECT
  */
 app.get('/my-requests', verifyToken, async (req, res) => {
     try {
-        // Get all of the user's open requests
+        // Get all of the user's requests (OPEN or ACCEPTED)
         const requestQuery = `
-            SELECT sr.request_id, sr.title, s.skill_name
+            SELECT sr.request_id, sr.title, s.skill_name, sr.status
             FROM SkillRequests sr
             JOIN Skills s ON sr.skill_id_fk = s.skill_id
-            WHERE sr.learner_user_id_fk = ? AND sr.status = 'OPEN'
+            WHERE sr.learner_user_id_fk = ? AND sr.status IN ('OPEN', 'ACCEPTED')
         `;
         const [requests] = await pool.execute(requestQuery, [req.userId]);
 
-        // Get all offers for those requests
+        // Get all relevant offers for those requests
         const offersQuery = `
             SELECT 
-                so.offer_id, so.request_id_fk, so.offer_date,
+                so.offer_id, so.request_id_fk, so.offer_date, so.offer_status,
                 u.username AS mentor_name
             FROM SessionOffers so
             JOIN Users u ON so.mentor_user_id_fk = u.user_id
-            WHERE so.request_id_fk IN (SELECT request_id FROM SkillRequests WHERE learner_user_id_fk = ? AND status = 'OPEN')
-            AND so.offer_status = 'PENDING'
+            WHERE so.request_id_fk IN (
+                SELECT request_id FROM SkillRequests WHERE learner_user_id_fk = ?
+            ) AND so.offer_status IN ('PENDING', 'ACCEPTED')
         `;
         const [offers] = await pool.execute(offersQuery, [req.userId]);
 
@@ -356,7 +359,16 @@ app.get('/my-requests', verifyToken, async (req, res) => {
         const response = requests.map(request => {
             return {
                 ...request,
-                offers: offers.filter(offer => offer.request_id_fk === request.request_id)
+                // Find PENDING offers for this request
+                offers: offers.filter(offer => 
+                    offer.request_id_fk === request.request_id && 
+                    offer.offer_status === 'PENDING'
+                ),
+                // Find the one ACCEPTED offer for this request
+                accepted_offer: offers.find(offer => 
+                    offer.request_id_fk === request.request_id && 
+                    offer.offer_status === 'ACCEPTED'
+                )
             };
         });
 

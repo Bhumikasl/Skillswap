@@ -64,7 +64,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5z" /></svg>
                     <span class="ml-3 font-medium">My Skills</span>
                 </a>
-                 <a href="#" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                 <a href="messages.html" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443h2.88a1.875 1.875 0 001.875-1.875V12.76c0-1.6-1.123-2.994-2.707-3.227-1.087-.16-2.185-.283-3.293-.369m-1.992 0V6.627c0-1.6 1.123-2.994 2.707-3.227 1.087-.16 2.185-.283 3.293-.369m-1.992 0h2.88A1.875 1.875 0 0118 5.25v.028a1.875 1.875 0 011.875 1.875v5.82c0 .351.09.684.254 1.004l.156.312M8.25 12h7.5" /></svg>
                     <span class="ml-3 font-medium">Messages</span>
                 </a>
@@ -159,13 +159,13 @@
 
     <div id="accept-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-30 p-4 hidden opacity-0">
         <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
-            <h3 class="text-xl font-semibold text-gray-900 mb-4">Accept Request</h3>
-            <p class="text-sm text-gray-600 mb-4">Please send a message to the learner with details (e.g., "I can teach you this! I am available tomorrow at 5 PM.")</p>
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Accept Offer?</h3>
+            <p class="text-sm text-gray-600 mb-4">Are you sure you want to accept this offer? This will schedule the session and reject all other offers for this request.</p>
             
             <form id="accept-form">
-                <div>
+                <div class="hidden">
                     <label for="mentor-message" class="block text-sm font-medium text-gray-700">Your Message</label>
-                    <textarea id="mentor-message" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                    <textarea id="mentor-message" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
                 </div>
                 
                 <p id="modal-error-message" class="text-sm text-red-600 mt-2"></p>
@@ -186,7 +186,7 @@
         const token = localStorage.getItem('token');
         const username = localStorage.getItem('username');
         const API_URL = 'http://localhost:3001';
-        let currentOfferId = null; // NEW: To store offerId for the modal
+        let currentOfferId = null; 
 
         // --- DOM Elements ---
         const modal = document.getElementById('accept-modal');
@@ -285,7 +285,7 @@
                         feed.appendChild(createRequestCard(request));
                     });
                 } else {
-                    feed.innerHTML = '<p class="text-gray-500">No open requests found.</p>';
+                    feed.innerHTML = '<p class="text-gray-500">No open requests found for your skills.</p>';
                 }
             } else {
                 if(loadingMsg) loadingMsg.textContent = 'Could not load requests.';
@@ -294,7 +294,6 @@
         }
         
         // --- 5. Create HTML for a single Request Card (for MENTOR) ---
-        // THIS IS THE FIX for the mentor's button
         function createRequestCard(request) {
             const card = document.createElement('div');
             card.className = 'bg-white p-5 rounded-lg shadow-lg border border-gray-200';
@@ -352,15 +351,19 @@
         }
 
         // --- 6. Load MY Open Requests (for LEARNER) ---
+        // THIS IS THE FIX: Corrected the logic for counting open requests
         async function loadMyRequests() {
             const data = await fetchApi('/my-requests');
             const feed = document.getElementById('my-requests-feed');
             const loadingMsg = document.getElementById('my-requests-loading');
+            
             if (data && !data.error) {
                 if(loadingMsg) loadingMsg.remove();
                 feed.innerHTML = ''; 
                 
-                document.getElementById('stat-my-requests').textContent = data.length;
+                // Correctly filter for requests that are still OPEN
+                const openRequests = data.filter(r => r.status === 'OPEN');
+                document.getElementById('stat-my-requests').textContent = openRequests.length;
                 
                 if (data.length > 0) {
                     data.forEach(request => {
@@ -376,14 +379,26 @@
         }
         
         // --- 7. Create HTML for MY Request Card (for LEARNER) ---
-        // THIS IS THE FIX for the learner's view
         function createMyRequestCard(request) {
             const card = document.createElement('div');
             card.className = 'bg-white p-5 rounded-lg shadow-lg border border-gray-200';
             
-            // 1. Create list of offers
-            let offersHtml = '<p class="text-sm text-gray-500">No offers yet.</p>';
-            if (request.offers && request.offers.length > 0) {
+            let offersHtml = '';
+
+            if (request.status === 'ACCEPTED' && request.accepted_offer) {
+                // Case 1: An offer has been accepted
+                offersHtml = `
+                    <p class="text-sm font-semibold text-green-700">
+                        Status: Accepted!
+                    </p>
+                    <div class="flex justify-between items-center p-3 bg-green-50 rounded-md border border-green-200 mt-2">
+                        <p class="font-medium text-gray-800">Session confirmed with ${request.accepted_offer.mentor_name}</p>
+                        <a href="#" class="text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded-lg text-sm font-medium">
+                            View Session
+                        </a>
+                    </div>`;
+            } else if (request.status === 'OPEN' && request.offers && request.offers.length > 0) {
+                // Case 2: Status is OPEN and there are PENDING offers
                 offersHtml = request.offers.map(offer => `
                     <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md border">
                         <div>
@@ -397,6 +412,9 @@
                         </button>
                     </div>
                 `).join('');
+            } else {
+                // Case 3: Status is OPEN but no offers yet
+                offersHtml = '<p class="text-sm text-gray-500">No offers yet.</p>';
             }
 
             // 2. Create the main card
@@ -406,7 +424,7 @@
                     Skill: <span class="font-medium">${request.skill_name}</span>
                 </p>
                 <div class="border-t border-gray-200 pt-3 mt-3">
-                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Pending Offers:</h5>
+                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Offers:</h5>
                     <div class="space-y-2">
                         ${offersHtml}
                     </div>
@@ -446,8 +464,9 @@
                     postRequestMessage.textContent = 'Request posted!';
                     postRequestMessage.className = 'text-sm text-center text-green-600';
                     postRequestForm.reset();
-                    loadMyRequests();
-                    document.querySelector('.tab-btn[data-tab="tab-my-requests"]').click();
+                    loadMyRequests(); // Reload your requests
+                    loadSkillRequests(); // Reload available requests (to update count)
+                    document.querySelector('.tab-btn[data-tab="tab-my-requests"]').click(); // Switch to "My Requests" tab
                 } else {
                     postRequestMessage.textContent = data.error || 'Failed to post request.';
                     postRequestMessage.className = 'text-sm text-center text-red-600';
@@ -455,7 +474,6 @@
             });
 
             // B. "Accept Offer" Button (Event Delegation)
-            // THIS IS THE FIX to open the modal for the LEARNER
             const mainContent = document.querySelector('main');
             mainContent.addEventListener('click', (e) => {
                 if (e.target.classList.contains('accept-offer-btn')) {
@@ -481,16 +499,11 @@
             });
 
             // D. Modal "Confirm & Accept" Form Submission
-            // THIS IS THE FIX to remove mentorMessage and match the backend
             acceptForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 modalConfirmBtn.disabled = true;
                 modalConfirmBtn.textContent = 'Accepting...';
                 modalError.textContent = '';
-
-                // The 'mentor-message' field is not used by the backend,
-                // so we don't need to send it.
-                // const mentorMessage = document.getElementById('mentor-message').value;
 
                 const data = await fetchApi('/accept-offer', {
                     method: 'POST',
